@@ -1,0 +1,502 @@
+{
+  "contractName": "AgenticEquityPolicyVault",
+  "compilerVersion": "0.8.39+commit.ce47f2c8.Emscripten.clang",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "initialOperator",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes32[]",
+          "name": "symbols",
+          "type": "bytes32[]"
+        },
+        {
+          "internalType": "uint16[]",
+          "name": "weightsBps",
+          "type": "uint16[]"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "AlreadyExecuted",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "CircuitBreakerActive",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "maxDriftBps",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "thresholdBps",
+          "type": "uint256"
+        }
+      ],
+      "name": "DriftBelowThreshold",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ReentrancyBlocked",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "weightBps",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "maxBps",
+          "type": "uint256"
+        }
+      ],
+      "name": "SingleWeightExceeded",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "turnoverBps",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "capBps",
+          "type": "uint256"
+        }
+      ],
+      "name": "TurnoverCapExceeded",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "USJurisdictionProhibited",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "Unauthorized",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "actualBps",
+          "type": "uint256"
+        }
+      ],
+      "name": "WeightSumMismatch",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "caller",
+          "type": "address"
+        }
+      ],
+      "name": "CircuitBreakerReset",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "caller",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint16",
+          "name": "drawdownBps",
+          "type": "uint16"
+        }
+      ],
+      "name": "CircuitBreakerTriggered",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "uint16",
+          "name": "maxSingleWeightBps",
+          "type": "uint16"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint16",
+          "name": "driftThresholdBps",
+          "type": "uint16"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint16",
+          "name": "dailyTurnoverCapBps",
+          "type": "uint16"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint16",
+          "name": "drawdownPauseBps",
+          "type": "uint16"
+        }
+      ],
+      "name": "PolicyUpdated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "proposalId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "executedAt",
+          "type": "uint64"
+        }
+      ],
+      "name": "RebalanceExecuted",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "bytes32",
+          "name": "proposalId",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "quoteDigest",
+          "type": "bytes32"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint16",
+          "name": "maxObservedDriftBps",
+          "type": "uint16"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint16",
+          "name": "proposedTurnoverBps",
+          "type": "uint16"
+        }
+      ],
+      "name": "RebalanceProposed",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "agentOperator",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "circuitBreakerPaused",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "equitySymbols",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "proposalId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bool",
+          "name": "callerNonUsConfirmed",
+          "type": "bool"
+        }
+      ],
+      "name": "executeRebalance",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "policy",
+      "outputs": [
+        {
+          "internalType": "uint16",
+          "name": "maxSingleWeightBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "driftThresholdBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "dailyTurnoverCapBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "drawdownPauseBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "bool",
+          "name": "nonUsOnly",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "proposals",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "proposalId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "quoteDigest",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "attestationDigest",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint16",
+          "name": "maxObservedDriftBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "proposedTurnoverBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint64",
+          "name": "proposedAt",
+          "type": "uint64"
+        },
+        {
+          "internalType": "bool",
+          "name": "executed",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "proposalId",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "quoteDigest",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "attestationDigest",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint16",
+          "name": "maxObservedDriftBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "proposedTurnoverBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "bool",
+          "name": "callerNonUsConfirmed",
+          "type": "bool"
+        }
+      ],
+      "name": "proposeRebalance",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "resetCircuitBreaker",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "nextOperator",
+          "type": "address"
+        }
+      ],
+      "name": "setOperator",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "name": "targetWeightBps",
+      "outputs": [
+        {
+          "internalType": "uint16",
+          "name": "",
+          "type": "uint16"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint16",
+          "name": "observedDrawdownBps",
+          "type": "uint16"
+        }
+      ],
+      "name": "triggerCircuitBreaker",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint16",
+          "name": "maxSingleWeightBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "driftThresholdBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "dailyTurnoverCapBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "uint16",
+          "name": "drawdownPauseBps",
+          "type": "uint16"
+        }
+      ],
+      "name": "updatePolicy",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x60a06040526001805534801561001457600080fd5b5060405161110238038061110283398101604081905261003391610337565b336080908152600080546001600160a01b0319166001600160a01b0386161790556040805160a081018252610dac815260fa6020820152610708918101919091526101f460608201526001910152600280546001600160481b031916680101f4070800fa0dac1790556100a682826100ae565b505050610455565b815115806100be57508051825114155b156100e45760405163c27226c360e01b8152600060048201526024015b60405180910390fd5b60006100f160038261021b565b60005b83518110156101f057600083828151811061011157610111610418565b602090810291909101015160025490915061ffff908116908216111561015c57600254604051630319b0a360e01b815261ffff808416600483015290911660248201526044016100db565b61016a61ffff82168461042e565b9250600385838151811061018057610180610418565b6020908102919091018101518254600181018455600093845291832090910155855182916004918890869081106101b9576101b9610418565b6020908102919091018101518252810191909152604001600020805461ffff191661ffff92909216919091179055506001016100f4565b5080612710146102165760405163c27226c360e01b8152600481018290526024016100db565b505050565b50805460008255906000526020600020906102369190610238565b565b60005b808211156102165760008184015560010161023b565b634e487b7160e01b600052604160045260246000fd5b604051601f8201601f191681016001600160401b038111828210171561028f5761028f610251565b604052919050565b60006001600160401b038211156102b0576102b0610251565b5060051b60200190565b600082601f8301126102cb57600080fd5b81516102de6102d982610297565b610267565b8082825260208201915060208360051b86010192508583111561030057600080fd5b602085015b8381101561032d57805161ffff8116811461031f57600080fd5b835260209283019201610305565b5095945050505050565b60008060006060848603121561034c57600080fd5b83516001600160a01b038116811461036357600080fd5b60208501519093506001600160401b0381111561037f57600080fd5b8401601f8101861361039057600080fd5b805161039e6102d982610297565b8082825260208201915060208360051b8501019250888311156103c057600080fd5b6020840193505b828410156103e25783518252602093840193909101906103c7565b6040880151909550925050506001600160401b0381111561040257600080fd5b61040e868287016102ba565b9150509250925092565b634e487b7160e01b600052603260045260246000fd5b8082018082111561044f57634e487b7160e01b600052601160045260246000fd5b92915050565b608051610c6861049a60003960008181610280015281816103330152818161044e0152818161074501528181610826015281816109c90152610a540152610c686000f3fe608060405234801561001057600080fd5b50600436106100cf5760003560e01c80638da5cb5b1161008c578063b3ab15fb11610066578063b3ab15fb146102c8578063c991f703146102db578063de5f8d93146102fc578063edbed1911461030457600080fd5b80638da5cb5b1461027b5780639a13efcd146102a2578063b09a3231146102b557600080fd5b80630505c8c9146100d457806308de5e91146101495780632bb096551461017457806332ed5b121461018957806369636e75146102315780637625454c14610268575b600080fd5b60025461010e9061ffff808216916201000081048216916401000000008204811691600160301b810490911690600160401b900460ff1685565b6040805161ffff96871681529486166020860152928516928401929092529092166060820152901515608082015260a0015b60405180910390f35b60005461015c906001600160a01b031681565b6040516001600160a01b039091168152602001610140565b610187610182366004610adf565b610328565b005b6101ec610197366004610b33565b60056020526000908152604090208054600182015460028301546003909301549192909161ffff8082169162010000810490911690640100000000810467ffffffffffffffff1690600160601b900460ff1687565b6040805197885260208801969096529486019390935261ffff918216606086015216608084015267ffffffffffffffff1660a0830152151560c082015260e001610140565b61025561023f366004610b33565b60046020526000908152604090205461ffff1681565b60405161ffff9091168152602001610140565b610187610276366004610b5c565b610443565b61015c7f000000000000000000000000000000000000000000000000000000000000000081565b6101876102b0366004610bbb565b61073a565b6101876102c3366004610bdd565b61081b565b6101876102d6366004610c09565b6109be565b6102ee6102e9366004610b33565b610a28565b604051908152602001610140565b610187610a49565b60005461031890600160a01b900460ff1681565b6040519015158152602001610140565b336001600160a01b037f00000000000000000000000000000000000000000000000000000000000000001614610370576040516282b42960e81b815260040160405180910390fd5b6040805160a08101825261ffff86811680835286821660208085018290528784168587018190529387166060808701829052600160809788015260028054600160401b63ffffffff1990911687176201000087021767ffffffff000000001916640100000000890267ffff000000000000191617600160301b85021768ff0000000000000000191617905587519485529184019290925294820192909252928301527fc0cb70b1c2c3df2b6cc3e05dcd3b053a5aaa2161c082b09e251cf26d57908260910160405180910390a150505050565b336001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000161480159061048757506000546001600160a01b03163314155b156104a4576040516282b42960e81b815260040160405180910390fd5b6001546001146104c757604051630e62d69f60e01b815260040160405180910390fd5b6002600181905554600160401b900460ff1680156104e3575080155b1561050157604051639acd87f160e01b815260040160405180910390fd5b600054600160a01b900460ff161561052f57604051600162fc891960e01b0319815260040160405180910390fd5b60025461ffff620100009091048116908416101561057e5760025460405163c0ae890560e01b815261ffff80861660048301526201000090920490911660248201526044015b60405180910390fd5b60025461ffff640100000000909104811690831611156105cc5760025460405163dba0696960e01b815261ffff80851660048301526401000000009092049091166024820152604401610575565b6040518060e001604052808781526020018681526020018581526020018461ffff1681526020018361ffff1681526020014267ffffffffffffffff168152602001600015158152506005600088815260200190815260200160002060008201518160000155602082015181600101556040820151816002015560608201518160030160006101000a81548161ffff021916908361ffff16021790555060808201518160030160026101000a81548161ffff021916908361ffff16021790555060a08201518160030160046101000a81548167ffffffffffffffff021916908367ffffffffffffffff16021790555060c082015181600301600c6101000a81548160ff021916908315150217905550905050857f536201b88b47228a587bc5407ec6cdb8e1602d8a3d45e59cf11e13f831a8b1d98685856040516107269392919092835261ffff918216602084015216604082015260600190565b60405180910390a250506001805550505050565b336001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000161480159061077e57506000546001600160a01b03163314155b1561079b576040516282b42960e81b815260040160405180910390fd5b60025461ffff600160301b909104811690821610156107cc576040516282b42960e81b815260040160405180910390fd5b6000805460ff60a01b1916600160a01b17905560405161ffff8216815233907f72ae5324e55285a1e1d4876b947a4dacfcaf603f2511eef8daf4fb7e5027b9749060200160405180910390a250565b336001600160a01b037f0000000000000000000000000000000000000000000000000000000000000000161480159061085f57506000546001600160a01b03163314155b1561087c576040516282b42960e81b815260040160405180910390fd5b60015460011461089f57604051630e62d69f60e01b815260040160405180910390fd5b6002600181905554600160401b900460ff1680156108bb575080155b156108d957604051639acd87f160e01b815260040160405180910390fd5b600054600160a01b900460ff161561090757604051600162fc891960e01b0319815260040160405180910390fd5b60008281526005602052604090206003810154640100000000900467ffffffffffffffff16158061094357506003810154600160601b900460ff165b1561096157604051630dc1019760e01b815260040160405180910390fd5b60038101805460ff60601b1916600160601b1790556040514267ffffffffffffffff16815283907f420fc35eb920a0d21a23ad5af9aac35e57d92e122a9b363ef364b4789cedcdc39060200160405180910390a250506001805550565b336001600160a01b037f00000000000000000000000000000000000000000000000000000000000000001614610a06576040516282b42960e81b815260040160405180910390fd5b600080546001600160a01b0319166001600160a01b0392909216919091179055565b60038181548110610a3857600080fd5b600091825260209091200154905081565b336001600160a01b037f00000000000000000000000000000000000000000000000000000000000000001614610a91576040516282b42960e81b815260040160405180910390fd5b6000805460ff60a01b1916815560405133917f07663ee3f7c1099057fc9fc555efb675b77fe234386ec977b12f15d5f24fd03091a2565b803561ffff81168114610ada57600080fd5b919050565b60008060008060808587031215610af557600080fd5b610afe85610ac8565b9350610b0c60208601610ac8565b9250610b1a60408601610ac8565b9150610b2860608601610ac8565b905092959194509250565b600060208284031215610b4557600080fd5b5035919050565b80358015158114610ada57600080fd5b60008060008060008060c08789031215610b7557600080fd5b863595506020870135945060408701359350610b9360608801610ac8565b9250610ba160808801610ac8565b9150610baf60a08801610b4c565b90509295509295509295565b600060208284031215610bcd57600080fd5b610bd682610ac8565b9392505050565b60008060408385031215610bf057600080fd5b82359150610c0060208401610b4c565b90509250929050565b600060208284031215610c1b57600080fd5b81356001600160a01b0381168114610bd657600080fdfea264697066735822122015bff99788112fd4942e4bf97f288e7650be3cc74f4bb7f88e069ee795244ffa64736f6c63430008270033",
+  "bytecodeBytes": 4354
+}

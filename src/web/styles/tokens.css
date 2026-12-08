@@ -1,0 +1,64 @@
+/* W3C DTCG 2025.10 3-Tier Design Tokens (Primitives -> Semantic Aliases -> Component) */
+/* Palette: Institutional Deep Graphite + Base Electric Cobalt + Signal Mint in OKLCH */
+
+:root {
+  /* Tier 1: Primitives (forbidden directly in UI components) */
+  --p-graphite-950: oklch(0.085 0.008 258);
+  --p-graphite-900: oklch(0.120 0.010 258);
+  --p-graphite-850: oklch(0.155 0.012 258);
+  --p-graphite-800: oklch(0.195 0.014 258);
+  --p-graphite-700: oklch(0.265 0.016 258);
+  --p-graphite-600: oklch(0.365 0.018 258);
+
+  --p-slate-400: oklch(0.650 0.014 255);
+  --p-slate-200: oklch(0.845 0.010 255);
+  --p-ice-50: oklch(0.962 0.006 255);
+
+  --p-cobalt-500: oklch(0.625 0.215 262);
+  --p-cobalt-600: oklch(0.565 0.215 262);
+  --p-cobalt-soft: oklch(0.625 0.215 262 / 0.16);
+
+  --p-mint-400: oklch(0.740 0.165 158);
+  --p-mint-soft: oklch(0.740 0.165 158 / 0.15);
+
+  --p-amber-400: oklch(0.790 0.155 78);
+  --p-amber-soft: oklch(0.790 0.155 78 / 0.15);
+
+  --p-crimson-400: oklch(0.650 0.205 24);
+  --p-crimson-soft: oklch(0.650 0.205 24 / 0.16);
+
+  /* Tier 2: Semantic Aliases */
+  --surface-rail: var(--p-graphite-950);
+  --surface-canvas: var(--p-graphite-950);
+  --surface-card: var(--p-graphite-900);
+  --surface-subcard: var(--p-graphite-850);
+  --surface-elevated: var(--p-graphite-800);
+
+  --text-primary: var(--p-ice-50);
+  --text-secondary: var(--p-slate-200);
+  --text-muted: var(--p-slate-400);
+
+  --border-subtle: var(--p-graphite-700);
+  --border-strong: var(--p-graphite-600);
+
+  --accent-primary: var(--p-cobalt-500);
+  --accent-primary-hover: var(--p-cobalt-600);
+  --accent-primary-soft: var(--p-cobalt-soft);
+  --accent-ink: var(--p-ice-50);
+
+  --status-verified-fg: var(--p-mint-400);
+  --status-verified-bg: var(--p-mint-soft);
+  --status-warn-fg: var(--p-amber-400);
+  --status-warn-bg: var(--p-amber-soft);
+  --status-danger-fg: var(--p-crimson-400);
+  --status-danger-bg: var(--p-crimson-soft);
+
+  /* Tier 3: Component Tokens */
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --radius-card: 3px;
+  --radius-sub: 2px;
+  --radius-pill: 2px;
+  --focus-ring: 2px solid var(--accent-primary);
+  --header-offset: 68px;
+}
